@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Più Resisti, Più Brucia</title>
+
+<style>
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family: "Georgia", serif;
+  background: radial-gradient(circle at top, #7a0000, #2b0000);
+}
+
+#bg{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,0,80,0.15), transparent 60%),
+    radial-gradient(circle at 70% 60%, rgba(255,80,80,0.15), transparent 60%);
+  animation: bgMove 12s ease-in-out infinite alternate;
+}
+
+@keyframes bgMove{
+  0%{transform:scale(1)}
+  100%{transform:scale(1.1)}
+}
+
+#game{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  text-align:center;
+}
+
+#heart{
+  font-size:100px;
+  cursor:pointer;
+  user-select:none;
+  animation:pulse 1.6s infinite;
+  filter: drop-shadow(0 0 25px rgba(255,60,80,0.6));
+  transition: transform 0.3s;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+
+#message{
+  margin-top:30px;
+  font-size:22px;
+  max-width:85%;
+  opacity:0;
+  transition:opacity 0.8s;
+}
+
+#timer{
+  position:absolute;
+  bottom:20px;
+  font-size:15px;
+  opacity:0.7;
+}
+
+@media(max-width:600px){
+  #heart{font-size:80px;}
+  #message{font-size:18px;}
+}
+</style>
+</head>
+
+<body>
+<div id="bg"></div>
+
+<div id="game">
+  <div id="heart">❤️</div>
+  <div id="message"></div>
+  <div id="timer">Resisti…</div>
+</div>
+
+<script>
+const heart = document.getElementById("heart");
+const message = document.getElementById("message");
+const timer = document.getElementById("timer");
+
+let seconds = 0;
+let touched = false;
+
+const slowMessages = [
+  "Non farlo… non ancora",
+  "Lo senti questo battito?",
+  "Ogni secondo così mi destabilizza",
+  "Resistere ti riesce davvero?",
+  "Così mi metti in difficoltà",
+  "Mi stai provocando lentamente",
+  "Sai esattamente cosa stai facendo",
+  "Più aspetti… più diventa intenso"
+];
+
+const touchMessages = [
+  "Oh… così no",
+  "Così mi fai perdere il controllo",
+  "Sei pericolosa",
+  "Questo non era previsto",
+  "Adesso è troppo tardi"
+];
+
+function show(text){
+  message.textContent = text;
+  message.style.opacity = 1;
+  setTimeout(()=>message.style.opacity=0,2600);
+}
+
+setInterval(()=>{
+  if(touched) return;
+  seconds++;
+  let speed = Math.max(0.6, 1.6 - seconds*0.06);
+  heart.style.animationDuration = speed+"s";
+  heart.style.filter = `drop-shadow(0 0 ${20+seconds*2}px rgba(255,60,80,0.7))`;
+  show(slowMessages[Math.min(slowMessages.length-1, Math.floor(seconds/3))]);
+  timer.textContent = "Resisti… "+seconds+"s";
+},3000);
+
+heart.addEventListener("pointerdown", ()=>{
+  if(touched) return;
+  touched = true;
+  heart.style.animation = "none";
+  heart.style.transform = "scale(1.35)";
+  show(touchMessages[Math.floor(Math.random()*touchMessages.length)]);
+  timer.textContent = "Hai ceduto…";
+});
+</script>
+</body>
+</html>
